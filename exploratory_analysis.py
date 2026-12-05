@@ -144,3 +144,51 @@ def e4(proc_v2, clin_v2):
 
 if __name__ == "__main__":
     main()
+
+
+# ----------------------------------------------------------------------------- E5 (appended)
+def _ages(path):
+    raw = pd.read_csv(path, header=None, dtype=str, encoding_errors="replace")
+    hdr = raw.iloc[1].fillna("").str.strip().tolist(); d = raw.iloc[2:].copy(); d.columns = hdr
+    d = d[d["Subject ID"].notna()]
+    return dict(zip(d["Subject ID"].astype(str).str.strip(),
+                    pd.to_numeric(d["Age (years)"].astype(str).str.extract(r"(\d+\.?\d*)")[0], errors="coerce")))
+
+
+def e5(A1, Ahc, E_unit, clin_pd, clin_hc, B=2000):
+    """'Field-practice' criterion (registration Q22): age-adjusted PD-vs-control AUC of each wearable unit
+    (SelfPace, single visit). Age adjustment = AUC of residuals from a pooled linear regression on age.
+    Compare its unit ranking with the change-validity ranking (−SCE) and with ICC."""
+    from sklearn.metrics import roc_auc_score
+    age = {**_ages(clin_pd), **_ages(clin_hc)}
+    res, boots = {}, []
+    pd_sp = A1[(A1.task == "SelfPace") & (A1.session == 1)]; hc_sp = Ahc[(Ahc.task == "SelfPace") & (Ahc.session == 1)]
+    tables = {}
+    for cfg, m in ac.UNITS:
+        a = pd_sp[pd_sp.config == cfg][["pid", f"W_{m}"]].assign(y=1)
+        b = hc_sp[hc_sp.config == cfg][["pid", f"W_{m}"]].assign(y=0) if f"W_{m}" in hc_sp else pd.DataFrame()
+        t = pd.concat([a, b]).dropna(); t["age"] = t.pid.map(age); t = t.dropna()
+        tables[(cfg, m)] = t
+
+    def auc_of(t, m):
+        X = np.c_[np.ones(len(t)), t.age.values]; y = t[f"W_{m}"].values
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]; r = y - X @ beta
+        a = roc_auc_score(t.y, r); return max(a, 1 - a)          # direction-free discrimination
+    for k, t in tables.items():
+        res["_".join(k)] = dict(auc=auc_of(t, k[1]), n_pd=int(t.y.sum()), n_hc=int((1 - t.y).sum()))
+    keys = ["_".join(k) for k in ac.UNITS]
+    auc = np.array([res[k]["auc"] for k in keys])
+    sce = np.array([float(E_unit.loc[k, "sce"]) for k in keys]); icc = np.array([float(E_unit.loc[k, "icc"]) for k in keys])
+    bt = []
+    for _ in range(B):
+        aa = []
+        for k, t in tables.items():
+            s = t.groupby("y", group_keys=False).apply(lambda g: g.sample(len(g), replace=True, random_state=int(RNG.integers(1e9))))
+            aa.append(auc_of(s, k[1]))
+        bt.append(aa)
+    bt = np.array(bt)
+    out = dict(units=res,
+               tau_auc_vs_changevalidity=float(stats.kendalltau(auc, -sce).statistic),
+               tau_auc_vs_icc=float(stats.kendalltau(auc, icc).statistic),
+               tau_auc_vs_changevalidity_boot_ci=np.nanpercentile([stats.kendalltau(b, -sce).statistic for b in bt], [2.5, 97.5]).tolist())
+    return out
