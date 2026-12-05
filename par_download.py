@@ -66,7 +66,8 @@ def get_chunk(eid, part, a, b):
     for attempt in range(8):
         try:
             r = RAW.get(presigned(eid, force=attempt > 0), headers={"Range": f"bytes={a}-{b}"}, timeout=120)
-            if r.status_code in (200, 206) and len(r.content) == b - a + 1:
+            whole = r.status_code == 200 and a == 0          # server ignored Range: only valid for a full-file request
+            if (r.status_code == 206 or whole) and len(r.content) == b - a + 1:
                 tmp = part.with_suffix(".tmp"); tmp.write_bytes(r.content); tmp.replace(part)
                 return len(r.content)
         except requests.RequestException:
