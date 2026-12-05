@@ -151,8 +151,9 @@ def _ages(path):
     raw = pd.read_csv(path, header=None, dtype=str, encoding_errors="replace")
     hdr = raw.iloc[1].fillna("").str.strip().tolist(); d = raw.iloc[2:].copy(); d.columns = hdr
     d = d[d["Subject ID"].notna()]
+    col = "Age (years)" if "Age (years)" in d else "Age"
     return dict(zip(d["Subject ID"].astype(str).str.strip(),
-                    pd.to_numeric(d["Age (years)"].astype(str).str.extract(r"(\d+\.?\d*)")[0], errors="coerce")))
+                    pd.to_numeric(d[col].astype(str).str.extract(r"(\d+\.?\d*)")[0], errors="coerce")))
 
 
 def e5(A1, Ahc, E_unit, clin_pd, clin_hc, B=2000):
@@ -167,7 +168,8 @@ def e5(A1, Ahc, E_unit, clin_pd, clin_hc, B=2000):
     for cfg, m in ac.UNITS:
         a = pd_sp[pd_sp.config == cfg][["pid", f"W_{m}"]].assign(y=1)
         b = hc_sp[hc_sp.config == cfg][["pid", f"W_{m}"]].assign(y=0) if f"W_{m}" in hc_sp else pd.DataFrame()
-        t = pd.concat([a, b]).dropna(); t["age"] = t.pid.map(age); t = t.dropna()
+        t = pd.concat([a, b]).dropna()
+        t["age"] = [age.get(p, age.get(str(p).replace(" (control)", ""))) for p in t.pid]; t = t.dropna()
         tables[(cfg, m)] = t
 
     def auc_of(t, m):

@@ -66,7 +66,13 @@ def main():
         (out / sub).mkdir(parents=True, exist_ok=True)
     H = heights(clin)
     files = sorted(p for p in Path(csv_dir).glob("*.csv") if parse(p.stem)[3] in ("SelfPace", "HurriedPace"))
-    jobs = [(str(p), H.get(parse(p.stem)[0], H.get(parse(p.stem)[1], np.nan)), str(out)) for p in files]
+    def h_of(stem):                      # control files may carry an ' (control)' suffix (e.g. 'NLS145 (control)')
+        sid, pid = parse(stem)[0], parse(stem)[1]
+        for k in (sid, pid, sid.replace(" (control)", ""), pid.replace(" (control)", "")):
+            if k in H and np.isfinite(H[k]):
+                return H[k]
+        return np.nan
+    jobs = [(str(p), h_of(p.stem), str(out)) for p in files]
     with ProcessPoolExecutor(n_jobs) as ex:
         logs = list(ex.map(run, jobs))
     L = pd.DataFrame(logs).assign(dataset=label); L.to_csv(out / "process_log.csv", index=False)
