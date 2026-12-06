@@ -259,7 +259,7 @@ back = r"""
 Both datasets are openly available. WearGait-PD, including the longitudinal release, is available on Synapse (\url{https://doi.org/10.7303/syn52540892}; registration required; CC BY 4.0).\cite{weargaitdata} The Mobilise-D Clinical Validation Study dataset is available on Zenodo (\url{https://doi.org/10.5281/zenodo.21060991}; CC BY-NC-ND 4.0).\cite{mobilisedcvsdata} The pre-registrations are available at \url{https://osf.io/2vqfd} and \url{https://osf.io/jzhfr}. Derived unit-level and outcome-level estimates underlying every figure and table are provided in the Supplementary Information and in the code repository. Raw data are not redistributed.
 
 \bmhead{Code availability}
-All code for downloading, processing, analysis and figure generation, including the frozen version-control tags referred to in the Methods (pipeline-freeze, analysis-freeze and cvs-analysis-freeze), is publicly available at \url{https://github.com/zw0597/gait-change-endpoints} under the MIT licence. The repository preserves the version-control history so that the timestamps of the freeze tags can be checked, and it contains the aggregate result files underlying every figure and table.
+All code for downloading, processing, analysis and figure generation, including the frozen version-control tags referred to in the Methods (pipeline-freeze, analysis-freeze and cvs-analysis-freeze), is publicly available at \url{https://github.com/zw0597/gait-change-endpoints} under the MIT licence. The repository preserves the version-control history so that the timestamps of the freeze tags can be checked, contains the aggregate result files underlying every figure and table, and includes a stand-alone module (gaitchange.py) that computes error persistence, the standardised change error, the sample-size inflation factor with bootstrap confidence intervals, real-world variance components and design sample sizes from repeated-visit data.
 
 \bmhead{Acknowledgements}
 We thank the WearGait-PD investigators (US Food and Drug Administration, Johns Hopkins Medicine and the Seattle Veterans Affairs Center for Limb Loss and Mobility) and the Mobilise-D consortium for making their data openly available, and their participants. This work was partly supported by the Natural Science Foundation of Fujian Province (grant numbers 2025J011700, 2025J011702 and 2025J011703). The funder had no role in study design, data collection, data analysis, data interpretation, writing of the manuscript or the decision to submit.
@@ -373,6 +373,15 @@ for s_, v in sorted(X["E2"].items(), key=lambda kv: -kv[1]["point"]["icc"]):
     st5.append(f"{s_.replace('_', ' ')} & {fmt(p['icc'])} & {fmt(p.get('rho_e'), 2)} & {fmt(p.get('ssif'), 2)} & {fmt(p.get('sce'), 2)} & {v['n_x1']} & {v['n_change']} \\\\")
 E5 = X["E5"]; st6 = [f"{k.replace('_', ' ')} & {fmt(v['auc'])} & {v['n_pd']} & {v['n_hc']} \\\\" for k, v in sorted(E5["units"].items(), key=lambda kv: -kv[1]["auc"])]
 
+RK = json.load(open(P / "08_结果/补充分析_风险/risk_analyses.json"))
+st7 = [f"Lower back, {m.replace('_', ' ')} & {RK[f'loo_LB_{m}']['n']} & {RK[f'loo_LB_{m}']['ssif']:.2f} & {RK[f'loo_LB_{m}']['loo_min']:.2f}--{RK[f'loo_LB_{m}']['loo_max']:.2f} & {RK[f'loo_LB_{m}']['p_raw_min']:.3f}--{RK[f'loo_LB_{m}']['p_raw_max']:.3f} \\\\" for m in ("stride_length", "gait_speed")]
+st8 = []
+for o in RK["operating_characteristics_n43"]:
+    nm = "SSIF" if o["quantity"] == "SSIF" else "$\\rho_e$"
+    pw = (f"{o['power_alpha05']:.2f} & {o['power_alpha025']:.2f}" if o["power_alpha05"] is not None else "-- & --")
+    extra = f"{o['sd_estimate']:.3f}" if o.get("sd_estimate") is not None else "--"
+    st8.append(f"{nm} & {o['truth']:g} & {o['median_estimate']:.3f} & {extra} & {o['coverage']:.3f} & {pw} \\\\")
+HX = RK["H1_extra"]
 supp = r"""\documentclass[10pt]{article}
 \usepackage[margin=2cm]{geometry}
 \usepackage{booktabs,longtable,array,pdflscape,amsmath,amssymb}
@@ -412,6 +421,15 @@ supp = r"""\documentclass[10pt]{article}
 \addcontentsline{toc}{section}{Supplementary Note 2. Exploratory analyses}
 \textbf{Body map.} A location-agnostic cadence estimate was computed for each of the 13 IMUs (autocorrelation of the band-passed acceleration norm within annotated walking bouts; step period for trunk and head sensors, stride period for limb sensors) and compared with walkway cadence (Supplementary Table 5). Trunk and limb sensors therefore estimate different periodicities, which confounds direct comparison between them. \\
 \textbf{Diagnostic ranking.} Age-adjusted discrimination between people with PD and controls (area under the receiver operating characteristic curve of age-residualised wearable values) was computed for each unit (Supplementary Table 6). Its ranking was only weakly related to change validity (Kendall $\tau$ = """ + f"{E5['tau_auc_vs_changevalidity']:.2f}" + r""", 95\% CI """ + f"{E5['tau_auc_vs_changevalidity_boot_ci'][0]:.2f} to {E5['tau_auc_vs_changevalidity_boot_ci'][1]:.2f}" + r""") and to ICC ($\tau$ = """ + f"{E5['tau_auc_vs_icc']:.2f}" + r""").
+
+
+\section*{Supplementary Note 3. Additional analyses addressing the size of the laboratory study}
+\addcontentsline{toc}{section}{Supplementary Note 3. Additional analyses (laboratory sample size)}
+These analyses were specified after the confirmatory results were known; they do not alter any pre-registered decision.\\
+\textbf{H1.} Using 1,000 participant-level bootstrap resamples, the probability that Kendall $\tau$ between ICC and SCE ranks was 0.50 or lower (the pre-specified size of rank discordance) was """ + f"{HX['boot_prob_tau_le_050']:.2f}" + r""", and the observed $\tau$ = """ + f"{HX['tau']:.2f}" + r""" lay at the """ + f"{100 * HX['ceiling_percentile_of_observed']:.0f}" + r"""th percentile of the noise-ceiling distribution (identical true rankings).\\
+\textbf{Site replication.} The across-visit error persistence $\rho_e$ of the 17 units, estimated separately at the two recording sites, was correlated across units (Spearman $r_s$ = """ + f"{RK['site_replication_rho_e_rs']:.2f}" + r""").\\
+\textbf{Influence of single participants.} The lower-back inflation factors for H3a were recomputed 43 times, each time omitting one participant (Supplementary Table 7).\\
+\textbf{Operating characteristics at n = 43.} Paired changes were simulated with a reference change $\Delta R \sim \mathcal{N}(0, 1)$ and an independent change of the wearable error $\Delta d \sim \mathcal{N}(0, \mathrm{SSIF} - 1)$, and pairs of errors $(d_1, d_2)$ were simulated from a bivariate normal distribution with correlation $\rho_e$. For each scenario, 1,000 studies of 43 participants were simulated; each was analysed with the estimators of the main analysis, a one-sided Pitman--Morgan test and a 95\% percentile bootstrap CI (500 resamples). Supplementary Table 8 reports the median estimate, the coverage of the bootstrap CI and the power at $\alpha$ = 0.05 and at the Holm-adjusted $\alpha$ = 0.025 of the smaller of two P values.
 
 \clearpage
 \begin{landscape}
@@ -476,6 +494,28 @@ Unit & AUC & n PD & n controls \\
 """ + "\n".join(st6) + r"""
 \bottomrule
 \end{longtable}
+
+\begin{table}[!ht]\centering\footnotesize
+\caption{\textbf{Leave-one-participant-out influence on the lower-back sample-size inflation factor (Study 1, additional analysis).} Full-sample SSIF and the range of SSIF and of the one-sided Pitman--Morgan P value (unadjusted) over 43 analyses each omitting one participant.}
+\begin{tabular}{lcccc}
+\toprule
+Unit & n & SSIF & SSIF range (leave one out) & P range \\
+\midrule
+""" + "\n".join(st7) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]\centering\footnotesize
+\caption{\textbf{Operating characteristics of the framework's estimators at n = 43 (simulation, additional analysis).} 1,000 simulated studies per scenario; coverage of the 95\% percentile bootstrap CI (500 resamples); power of the one-sided Pitman--Morgan test at $\alpha$ = 0.05 and 0.025. SD, standard deviation of the estimate across simulated studies.}
+\begin{tabular}{lcccccc}
+\toprule
+Quantity & True value & Median estimate & SD & CI coverage & Power ($\alpha$ = 0.05) & Power ($\alpha$ = 0.025) \\
+\midrule
+""" + "\n".join(st8) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
 \end{document}
 """
 (OUT / "supplementary.tex").write_text(supp, encoding="utf-8")
