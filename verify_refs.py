@@ -29,21 +29,66 @@ REFS = [  # key, DOI or None, bibliographic query (used when DOI missing / to co
     ("adams2024watchpd", None, "Using a smartwatch and smartphone to assess early Parkinson's disease in the WATCH-PD study over 12 months", "WATCH-PD"),
     ("kuderle2024gaitmap", "10.1109/OJEMB.2024.3356791", None, "Gaitmap"),
     ("kuderle2024mobgap", None, "mobgap Mobilise-D gait analysis pipeline python", "mobgap"),
+    ('bland1986', '10.1016/S0140-6736(86)90837-8', None, 'assessing agreement between two methods of clinical measurement'),
+    ('bland2007', '10.1080/10543400701329422', None, 'Multiple Observations Per Individual'),
+    ('shrout1979', '10.1037/0033-2909.86.2.420', None, 'Intraclass correlations: Uses in assessing rater reliability'),
+    ('koo2016', '10.1016/j.jcm.2016.02.012', None, 'Selecting and Reporting Intraclass Correlation Coefficients'),
+    ('devet2006', '10.1016/j.jclinepi.2005.10.015', None, 'When to use agreement versus reliability measures'),
+    ('laird1982', '10.2307/2529876', None, 'Random-Effects Models for Longitudinal Data'),
+    ('frison1992', '10.1002/sim.4780111304', None, 'Repeated measures in clinical trials: Analysis using mean summary statistics'),
+    ('willett1989', '10.1177/001316448904900309', None, 'Reliability for the Longitudinal Measurement of Change'),
+    ('raudenbush2001', '10.1037/1082-989X.6.4.387', None, 'study duration, frequency of observation, and sample size on power'),
+    ('matthews2002', '10.1097/00005768-200208000-00021', None, 'Sources of variance in daily physical activity levels'),
+    ('nosek2018', '10.1073/pnas.1708274114', None, 'The preregistration revolution'),
+    ('weston2019', '10.1177/2515245919848684', None, 'Transparency of Analysis of Preexisting Data Sets'),
+    ('diciccio1996', '10.1214/ss/1032280214', None, 'Bootstrap confidence intervals'),
+    ('warmerdam2020', '10.1016/S1474-4422(19)30397-7', None, 'Long-term unsupervised mobility assessment in movement disorders'),
+    ('mirelman2019', '10.1016/S1474-4422(19)30044-4', None, "Gait impairments in Parkinson's disease"),
+    ('atrsaei2021', '10.1038/s41531-021-00171-0', None, 'performance versus capacity'),
+    ('evers2020', '10.2196/19068', None, 'Parkinson@Home Validation Study'),
+    ('deldin2016', '10.1186/s12984-016-0154-5', None, 'Free-living gait characteristics in ageing and Parkinson'),
+    ('hobert2019', '10.3389/fnagi.2019.00022', None, 'Progressive Gait Deficits in Parkinson'),
+    ('galna2015', '10.1002/mds.26110', None, 'Progression of gait dysfunction in incident Parkinson'),
+    ('mirelman2024', '10.1002/mds.29689', None, 'Window into Real'),
+    ('liu2022', '10.1126/scitranslmed.adc9669', None, 'Monitoring gait at home with radio waves'),
+    ('yarnall2026', '10.1177/1877718x251407026', None, 'Monitoring mobility as an outcome measure in Parkinson'),
+    ('polhemus2021', '10.1038/s41746-021-00513-5', None, 'Walking on common ground'),
+    ('viceconti2020', '10.3390/s20205920', None, 'Toward a Regulatory Qualification of Real-World Mobility'),
+    ('izmailova2018', '10.1002/cpt.966', None, 'Wearable Devices in Clinical Trials: Hype and Hypothesis'),
+    ('coravos2019', '10.1038/s41746-019-0090-4', None, 'Developing and adopting safe and effective digital biomarkers'),
+    ('landers2021', '10.1159/000517885', None, 'Digital Endpoints: Definition, Benefits, and Current Barriers'),
+    ('taylor2020', '10.1038/s41746-020-0305-8', None, 'data- and patient-centric approaches'),
+    ('lipsmeier2018', '10.1002/mds.27376', None, 'smartphone'),
+    ('burq2022', '10.1038/s41746-022-00607-8', None, 'Virtual exam for Parkinson'),
+    ('mueller2019', '10.2196/15191', None, 'Continuous Digital Monitoring of Walking Speed in Frail Elderly'),
+    ('holleran2020', '10.1097/npt.0000000000000327', None, 'Day-to-Day Variability of Walking Performance'),
+    ('tucker2007', '10.1016/j.puhe.2007.04.009', None, 'effect of season and weather on physical activity'),
+    ('hart2011', '10.1186/1479-5868-8-62', None, 'How many days of monitoring predict physical activity'),
+    ('mancini2025', '10.1038/s41531-025-00897-1', None, 'Digital gait biomarkers in Parkinson'),
 ]
 
 
+def _get(url, **kw):
+    for k in range(4):
+        try:
+            return requests.get(url, headers=UA, timeout=40, **kw)
+        except requests.exceptions.RequestException:
+            time.sleep(3 * (k + 1))
+    return requests.get(url, headers=UA, timeout=40, **kw)
+
+
 def crossref_doi(doi):
-    r = requests.get(f"https://api.crossref.org/works/{doi}", headers=UA, timeout=40)
+    r = _get(f"https://api.crossref.org/works/{doi}")
     return r.json()["message"] if r.status_code == 200 else None
 
 
 def datacite_doi(doi):
-    r = requests.get(f"https://api.datacite.org/dois/{doi}", headers=UA, timeout=40)
+    r = _get(f"https://api.datacite.org/dois/{doi}")
     return r.json()["data"]["attributes"] if r.status_code == 200 else None
 
 
 def crossref_query(q):
-    r = requests.get("https://api.crossref.org/works", params={"query.bibliographic": q, "rows": 3}, headers=UA, timeout=40)
+    r = _get("https://api.crossref.org/works", params={"query.bibliographic": q, "rows": 3})
     return r.json()["message"]["items"] if r.status_code == 200 else []
 
 
