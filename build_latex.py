@@ -101,19 +101,19 @@ back = r"""
 \backmatter
 
 \bmhead{Data availability}
-Both datasets are openly available. WearGait-PD, including the longitudinal release, is available on Synapse (\url{https://doi.org/10.7303/syn52540892}; registration required; CC BY 4.0).\cite{weargaitdata} The Mobilise-D Clinical Validation Study dataset is available on Zenodo (\url{https://doi.org/10.5281/zenodo.21060991}; CC BY-NC-ND 4.0).\cite{mobilisedcvsdata} The pre-registrations are available at \url{https://osf.io/2vqfd} and \url{https://osf.io/jzhfr}. Derived unit-level and outcome-level estimates underlying every figure and table are provided in the Supplementary Information. Raw data are not redistributed.
+Both datasets are openly available. WearGait-PD, including the longitudinal release, is available on Synapse (\url{https://doi.org/10.7303/syn52540892}; registration required; CC BY 4.0).\cite{weargaitdata} The Mobilise-D Clinical Validation Study dataset is available on Zenodo (\url{https://doi.org/10.5281/zenodo.21060991}; CC BY-NC-ND 4.0).\cite{mobilisedcvsdata} The pre-registrations are available at \url{https://osf.io/2vqfd} and \url{https://osf.io/jzhfr}. Derived unit-level and outcome-level estimates underlying every figure and table are provided in the Supplementary Information and in the code repository. Raw data are not redistributed.
 
 \bmhead{Code availability}
-All code for downloading, processing, analysis and figure generation, including the frozen version-control tags referred to in the Methods (pipeline-freeze, analysis-freeze and cvs-analysis-freeze), is available to editors and referees on request and will be made publicly available in a public repository upon publication.
+All code for downloading, processing, analysis and figure generation, including the frozen version-control tags referred to in the Methods (pipeline-freeze, analysis-freeze and cvs-analysis-freeze), is publicly available at \url{https://github.com/zw0597/gait-change-endpoints} under the MIT licence. The repository preserves the version-control history so that the timestamps of the freeze tags can be checked, and it contains the aggregate result files underlying every figure and table.
 
 \bmhead{Acknowledgements}
-We thank the WearGait-PD investigators (US Food and Drug Administration, Johns Hopkins Medicine and the Seattle Veterans Affairs Center for Limb Loss and Mobility) and the Mobilise-D consortium for making their data openly available, and their participants. This work received no specific funding.
+We thank the WearGait-PD investigators (US Food and Drug Administration, Johns Hopkins Medicine and the Seattle Veterans Affairs Center for Limb Loss and Mobility) and the Mobilise-D consortium for making their data openly available, and their participants. This work was partly supported by the Natural Science Foundation of Fujian Province (grant numbers 2025J011700, 2025J011702 and 2025J011703). The funder had no role in study design, data collection, data analysis, data interpretation, writing of the manuscript or the decision to submit.
 
 \bmhead{Author contributions}
-W.Z. conceived and designed the study, wrote and registered the pre-registrations, developed the software, performed the analyses, interpreted the results and wrote the manuscript.
+W.Z. conceived and designed the study, wrote and registered the pre-registrations, developed the software, performed the analyses and wrote the first draft. L.X., Q.W., Y.C. and J.L. contributed to data curation, validation of the analyses and visualisation. S.D. and Z.T. contributed to methodology and critical revision of the manuscript. W.Z. acquired funding and supervised the study. W.Z. and L.X. accessed and verified the underlying data. All authors read and approved the final manuscript.
 
 \bmhead{Competing interests}
-The author declares no competing interests.
+All authors declare no financial or non-financial competing interests.
 
 \bibliography{refs}
 """
@@ -146,8 +146,16 @@ head = f"""\\begin{{document}}
 \\title[{short}]{{{title}}}
 
 \\author*[1]{{\\fnm{{Wei}} \\sur{{Zeng}}}}\\email{{zengwei@lyun.edu.cn}}
+\\author[1]{{\\fnm{{Lianjie}} \\sur{{Xu}}}}
+\\author[1]{{\\fnm{{Qinghui}} \\sur{{Wang}}}}
+\\author[1]{{\\fnm{{Yang}} \\sur{{Chen}}}}
+\\author[1]{{\\fnm{{Jinkai}} \\sur{{Lan}}}}
+\\author[2]{{\\fnm{{Shaoyi}} \\sur{{Du}}}}
+\\author[3]{{\\fnm{{Zhiqiang}} \\sur{{Tian}}}}
 
 \\affil*[1]{{\\orgdiv{{School of Physics and Mechanical and Electrical Engineering}}, \\orgname{{Longyan University}}, \\orgaddress{{\\city{{Longyan}}, \\postcode{{364012}}, \\country{{China}}}}}}
+\\affil[2]{{\\orgdiv{{Institute of Artificial Intelligence and Robotics}}, \\orgname{{Xi'an Jiaotong University}}, \\orgaddress{{\\city{{Xi'an}}, \\postcode{{710049}}, \\country{{China}}}}}}
+\\affil[3]{{\\orgdiv{{Faculty of Electronic and Information Engineering}}, \\orgname{{Xi'an Jiaotong University}}, \\orgaddress{{\\city{{Xi'an}}, \\postcode{{710049}}, \\country{{China}}}}}}
 
 \\abstract{{{md2tex(abstract).strip()}}}
 
@@ -212,7 +220,7 @@ supp = r"""\documentclass[10pt]{article}
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\thetable}{\arabic{table}}\renewcommand{\tablename}{Supplementary Table}
 \title{Supplementary Information\\[4pt]\large """ + title + r"""}
-\author{Wei Zeng}
+\author{Wei Zeng, Lianjie Xu, Qinghui Wang, Yang Chen, Jinkai Lan, Shaoyi Du and Zhiqiang Tian}
 \date{}
 \begin{document}
 \maketitle
