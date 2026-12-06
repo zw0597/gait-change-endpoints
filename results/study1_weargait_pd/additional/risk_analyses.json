@@ -1,0 +1,105 @@
+{
+ "loo_LB_stride_length": {
+  "n": 43,
+  "ssif": 1.5699945134656654,
+  "loo_min": 1.4495232019822075,
+  "loo_max": 1.772507440328032,
+  "p_raw_min": 0.007233525996807343,
+  "p_raw_max": 0.05371962069855128,
+  "n_loo_p_below_0025": 23
+ },
+ "loo_LB_gait_speed": {
+  "n": 43,
+  "ssif": 1.3266772367452957,
+  "loo_min": 1.2390191617409627,
+  "loo_max": 1.6136879870214114,
+  "p_raw_min": 0.006653134297006499,
+  "p_raw_max": 0.09604154221718109,
+  "n_loo_p_below_0025": 2
+ },
+ "operating_characteristics_n43": [
+  {
+   "quantity": "SSIF",
+   "truth": 1.1,
+   "median_estimate": 1.1003219869678613,
+   "coverage": 0.932,
+   "power_alpha05": 0.258,
+   "power_alpha025": 0.165
+  },
+  {
+   "quantity": "SSIF",
+   "truth": 1.25,
+   "median_estimate": 1.2478179110460417,
+   "coverage": 0.932,
+   "power_alpha05": 0.472,
+   "power_alpha025": 0.347
+  },
+  {
+   "quantity": "SSIF",
+   "truth": 1.5,
+   "median_estimate": 1.5017972843379466,
+   "coverage": 0.941,
+   "power_alpha05": 0.728,
+   "power_alpha025": 0.6
+  },
+  {
+   "quantity": "SSIF",
+   "truth": 2.0,
+   "median_estimate": 2.036182154687123,
+   "coverage": 0.916,
+   "power_alpha05": 0.935,
+   "power_alpha025": 0.878
+  },
+  {
+   "quantity": "SSIF",
+   "truth": 2.5,
+   "median_estimate": 2.4713856647022636,
+   "coverage": 0.931,
+   "power_alpha05": 0.981,
+   "power_alpha025": 0.966
+  },
+  {
+   "quantity": "rho_e",
+   "truth": 0.0,
+   "median_estimate": -0.0023139710190234314,
+   "coverage": 0.924,
+   "sd_estimate": 0.15532214831908886,
+   "power_alpha05": null,
+   "power_alpha025": null
+  },
+  {
+   "quantity": "rho_e",
+   "truth": 0.5,
+   "median_estimate": 0.49821368709754515,
+   "coverage": 0.932,
+   "sd_estimate": 0.12068065489979242,
+   "power_alpha05": null,
+   "power_alpha025": null
+  },
+  {
+   "quantity": "rho_e",
+   "truth": 0.8,
+   "median_estimate": 0.7991793801541052,
+   "coverage": 0.93,
+   "sd_estimate": 0.056962906805905045,
+   "power_alpha05": null,
+   "power_alpha025": null
+  },
+  {
+   "quantity": "rho_e",
+   "truth": 0.95,
+   "median_estimate": 0.9509867039577955,
+   "coverage": 0.94,
+   "sd_estimate": 0.01567818935756286,
+   "power_alpha05": null,
+   "power_alpha025": null
+  }
+ ],
+ "H1_extra": {
+  "tau": 0.6617647058823529,
+  "ceiling_percentile_of_observed": 0.2926,
+  "boot_prob_tau_le_050": 0.03,
+  "n_boot": 1000
+ },
+ "site_replication_rho_e_rs": 0.5098039215686275
+}
