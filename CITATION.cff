@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and the WearGait-PD and Mobilise-D CVS datasets."
+title: "Single-visit validation overstates the readiness of wearable gait measures as change endpoints: two pre-registered studies (code)"
+license: MIT
+repository-code: "https://github.com/zw0597/gait-change-endpoints"
+authors:
+  - {family-names: Zeng, given-names: Wei, affiliation: "Longyan University"}
+  - {family-names: Xu, given-names: Lianjie, affiliation: "Longyan University"}
+  - {family-names: Wang, given-names: Qinghui, affiliation: "Longyan University"}
+  - {family-names: Chen, given-names: Yang, affiliation: "Longyan University"}
+  - {family-names: Lan, given-names: Jinkai, affiliation: "Longyan University"}
+  - {family-names: Du, given-names: Shaoyi, affiliation: "Xi'an Jiaotong University"}
+  - {family-names: Tian, given-names: Zhiqiang, affiliation: "Xi'an Jiaotong University"}

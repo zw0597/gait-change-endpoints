@@ -1,0 +1,238 @@
+{
+  "H1": {
+    "tau": 0.6617647058823529,
+    "ci": [
+      0.49999999999999994,
+      0.764705882352941
+    ],
+    "ceiling_median": 0.7205882352941176,
+    "ceiling_p5": 0.5147058823529411,
+    "n_units": 17,
+    "decision": "inconclusive"
+  },
+  "H2": {
+    "h2a_tau": 0.22057744808150373,
+    "h2a_ci": [
+      0.14882487112193282,
+      0.3847796123208203
+    ],
+    "h2a_supported": true,
+    "h2a_magnitude": true,
+    "h2b_rs": -0.11519607843137256,
+    "h2b_ci": [
+      -0.4068627450980392,
+      0.534374999999999
+    ],
+    "h2b_supported": false,
+    "h2c_below": 13,
+    "h2c_n": 17,
+    "h2c_p": 0.0245208740234375,
+    "site_replication_rs": 0.5098039215686275
+  },
+  "H3": {
+    "h3a_LB_gait_speed": {
+      "ssif": 1.3266772367452948,
+      "pm_r": 0.2517062221244403,
+      "pm_p": 0.051736286049386175,
+      "ssif_ci": [
+        0.9632871574121938,
+        2.191645911868096
+      ],
+      "holm_p": 0.051736286049386175,
+      "supported": 0.0
+    },
+    "h3a_LB_stride_length": {
+      "ssif": 1.5699945134656648,
+      "pm_r": 0.3059145623079739,
+      "pm_p": 0.023020444484943434,
+      "ssif_ci": [
+        1.0668994452629383,
+        2.4048878559522144
+      ],
+      "holm_p": 0.04604088896988687,
+      "supported": 1.0
+    },
+    "h3b": {
+      "table": [
+        [
+          "cadence",
+          "('FT', 'cadence')",
+          "('FT', 'cadence')",
+          "0.007950303275194102",
+          "0.007950303275194102",
+          "True"
+        ],
+        [
+          "double_support_pct",
+          "('FT', 'double_support_pct')",
+          "('IN', 'double_support_pct')",
+          "1.0742812885941564",
+          "0.43377026350491005",
+          "True"
+        ],
+        [
+          "gait_speed",
+          "('FT', 'gait_speed')",
+          "('FT', 'gait_speed')",
+          "-0.02978643089457335",
+          "-0.02978643089457335",
+          "True"
+        ],
+        [
+          "stance_time",
+          "('FT', 'stance_time')",
+          "('FT', 'stance_time')",
+          "0.0942066106705447",
+          "0.0942066106705447",
+          "True"
+        ],
+        [
+          "stride_length",
+          "('FT', 'stride_length')",
+          "('FT', 'stride_length')",
+          "-0.07953492046466855",
+          "-0.07953492046466855",
+          "True"
+        ],
+        [
+          "stride_time_cv",
+          "('FT', 'stride_time_cv')",
+          "('FT', 'stride_time_cv')",
+          "-0.13176570555887132",
+          "-0.13176570555887132",
+          "True"
+        ],
+        [
+          "swing_time",
+          "('FT', 'swing_time')",
+          "('FT', 'swing_time')",
+          "-0.3081949222248489",
+          "-0.3081949222248489",
+          "True"
+        ]
+      ],
+      "excluded": [],
+      "reduction": 0.09150157501274947,
+      "gap": 0.08959374619956186,
+      "ci": [
+        -0.08086856721086784,
+        0.19894184194182887
+      ],
+      "supported": false
+    }
+  },
+  "H3c": {
+    "n_primary_annualised": 33,
+    "UPDRS3": {
+      "srm": -0.1967213375207765,
+      "n_per_arm": 4507.048419445815,
+      "n_valid": 21
+    },
+    "walkway_gait_speed": {
+      "srm": 0.04588357753941514,
+      "n_per_arm": 82847.73047679004,
+      "n_valid": 32,
+      "ratio_vs_updrs": 18.381815052028433,
+      "ratio_ci": [
+        0.003368810361250949,
+        1744.6536063740564
+      ],
+      "interpretation": "biology bottleneck"
+    },
+    "LB_gait_speed": {
+      "srm": 0.17510632590862282,
+      "n_per_arm": 5688.41783429574,
+      "n_valid": 31,
+      "ratio_vs_updrs": 1.2621159803282491,
+      "ratio_ci": [
+        0.002108548595395503,
+        605.5679907594122
+      ],
+      "interpretation": "biology bottleneck"
+    },
+    "FT_gait_speed": {
+      "srm": 0.009059063939140792,
+      "n_per_arm": 2125340.4649419757,
+      "n_valid": 30,
+      "ratio_vs_updrs": 471.55927053548425,
+      "ratio_ci": [
+        0.003361291409231671,
+        894.3150962964723
+      ],
+      "interpretation": "biology bottleneck"
+    },
+    "walkway_stride_length": {
+      "srm": -0.11702290271997207,
+      "n_per_arm": 12736.597599022247,
+      "n_valid": 32,
+      "ratio_vs_updrs": 2.8259287262301775,
+      "ratio_ci": [
+        0.002179503731323928,
+        1901.6491725443313
+      ],
+      "interpretation": "biology bottleneck"
+    },
+    "LB_stride_length": {
+      "srm": 0.13864137640634008,
+      "n_per_arm": 9074.222796778717,
+      "n_valid": 31,
+      "ratio_vs_updrs": 2.01334042865563,
+      "ratio_ci": [
+        0.0030865646435804792,
+        812.6965515066261
+      ],
+      "interpretation": "biology bottleneck"
+    },
+    "FT_stride_length": {
+      "srm": -0.17090014178445948,
+      "n_per_arm": 5971.86958259963,
+      "n_valid": 30,
+      "ratio_vs_updrs": 1.3250067509445413,
+      "ratio_ci": [
+        0.0010834971487904686,
+        1125.7274736879906
+      ],
+      "interpretation": "biology bottleneck"
+    }
+  },
+  "H4": {
+    "stride_length": {
+      "session_share": 0.5369310093049966,
+      "components": {
+        "participant": 0.00596104430134959,
+        "session": 0.003359987711306184,
+        "task": 0.0024781954362091394,
+        "pass_": 0.001673688426280114,
+        "converged": true,
+        "task_component_dropped": false
+      },
+      "k": 3.9889502762430937,
+      "boot_median": 0.5364419257210558,
+      "ci": [
+        0.2515488936667558,
+        0.721135541941622
+      ],
+      "supported": false,
+      "n_boot_ok": 500
+    },
+    "gait_speed": {
+      "session_share": 0.39767785396847644,
+      "components": {
+        "participant": 0.006107837705502735,
+        "session": 0.002092308036671997,
+        "task": 0.002685197611941449,
+        "pass_": 0.0019298872171574968,
+        "converged": true,
+        "task_component_dropped": false
+      },
+      "k": 3.9889502762430937,
+      "boot_median": 0.4003925694180508,
+      "ci": [
+        0.07064376773289018,
+        0.6472974333972259
+      ],
+      "supported": false,
+      "n_boot_ok": 500
+    }
+  }
+}
