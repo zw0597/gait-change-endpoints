@@ -113,9 +113,12 @@ def fig5(X1, out):
     e1["cfg"] = [k.split("_", 1)[0] for k in e1.index]; e1["m"] = [k.split("_", 1)[1] for k in e1.index]
     e1 = e1.sort_values("change_error_var_share_from_failures")
     fig, ax = plt.subplots(figsize=(3.4, 2.8)); y = np.arange(len(e1))
-    ax.barh(y, 100 * e1.change_error_var_share_from_failures.clip(lower=0), color=[C[c] for c in e1.cfg], height=0.62)
+    v = 100 * e1.change_error_var_share_from_failures.clip(lower=0)
+    ax.hlines(y, 0, v, color=GRID, lw=1.6, zorder=1)          # dot plot (npj: no bare bar charts)
     for yi, (_, r) in zip(y, e1.iterrows()):
-        ax.text(100 * max(r.change_error_var_share_from_failures, 0) + 1.5, yi,
+        ax.scatter(100 * max(r.change_error_var_share_from_failures, 0), yi, marker=MK[r.cfg], color=C[r.cfg], s=30,
+                   edgecolor="white", linewidth=0.7, zorder=3)
+        ax.text(100 * max(r.change_error_var_share_from_failures, 0) + 3.5, yi,
                 f"{int(r.n_participants_v2_with_failure)}/{int(r.n_v2)} participants", va="center", fontsize=6, color=INK2)
     ax.set_yticks(y); ax.set_yticklabels([f"{NAME[c].split(' (')[0]} · {MET[m]}" for c, m in zip(e1.cfg, e1.m)], fontsize=6.5)
     ax.set_xlim(0, 125); ax.set_xticks([0, 25, 50, 75, 100])
