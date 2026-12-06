@@ -50,7 +50,7 @@ def fig1(out):
     c = fig.add_axes([0.06, 0.05, 0.92, 0.30]); c.axis("off"); c.set_xlim(0, 1); c.set_ylim(0, 1)
     steps = [("11:20", "Pre-registration\nosf.io/2vqfd", BLUE), ("13:28", "Pipeline frozen on\nV1 (cf018fc)", BLUE),
              ("14:35", "Analysis frozen\n(4807d24) → run on V2", BLUE), ("16:48", "Addendum\nosf.io/jzhfr", ORANGE),
-             ("18:19", "CVS analysis frozen\n(bc26970) → run", ORANGE)]
+             ("18:19", "CVS analysis frozen\n(aac18c4) → run", ORANGE)]
     c.plot([0.03, 0.97], [0.62, 0.62], color=INK2, lw=0.8)
     for i, (t, lab, col) in enumerate(steps):
         x = 0.08 + i * 0.21
