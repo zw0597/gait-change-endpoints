@@ -460,8 +460,8 @@ def fig5():
 
 # ================================================================== Fig 6  Study 2 variance decomposition (H6)
 def fig6():
-    fig = plt.figure(figsize=(7.2, 5.6))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[1, 1.25], wspace=0.45, hspace=0.75)
+    fig = plt.figure(figsize=(7.2, 8.9))
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.25, 1], height_ratios=[1, 1.15, 1.25], wspace=0.5, hspace=0.62)
     ax = fig.add_subplot(gs[0, 0]); cohorts = list(COH); y = np.arange(len(cohorts))[::-1]
     for yi, c in zip(y, cohorts):
         d = C[c]["components"]["D1"]; parts = [4 * d["v_u1"], 2 * d["s2_state"], 2 * d["s2_samp"]]; tot = sum(parts); left = 0
@@ -494,7 +494,7 @@ def fig6():
     grid(ax, "y"); panel(ax, "b", x=-0.3, y=1.04)
     ax = fig.add_subplot(gs[1, :]); dm = list(DMO); xx = np.arange(len(dm))
     ax.axhline(0.5, color=INK2, lw=0.6, ls="--")
-    ax.text(-0.55, 0.505, "H6a threshold 0.5", fontsize=5.8, color=INK2, va="bottom", ha="left")
+    ax.text(4.5, 0.49, "H6a threshold 0.5", fontsize=5.8, color=INK2, va="top", ha="center")
     for j_, c in enumerate(cohorts):
         col, mk, name = COH[c]; v = [C[c]["components"][d]["state_share"] for d in dm]
         ax.scatter(xx + (j_ - 1.5) * 0.16, v, color=col, marker=mk, s=22, edgecolor="white", lw=0.5, zorder=3, label=name)
@@ -506,13 +506,7 @@ def fig6():
     ax.text(0.0, 1.02, mn(f"PD primary outcome {p['state_share']:.2f} (95% CI {p['ci'][0]:.2f}\u2013{p['ci'][1]:.2f}); state share > 0.5 in 9 of 10 outcomes in PD"),
             transform=ax.transAxes, fontsize=6, color=INK)
     grid(ax, "y"); panel(ax, "c", x=-0.1, y=1.02)
-    save(fig, "Fig6")
-
-
-# ================================================================== Fig 7  single-visit reliability vs longitudinal stability (H7)
-def fig7():
-    fig = plt.figure(figsize=(7.2, 3.4)); gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.15], wspace=0.6)
-    ax = fig.add_subplot(gs[0, 0]); ax.plot([0.4, 1], [0.4, 1], color=MUTED, lw=0.7, ls="--")
+    ax = fig.add_subplot(gs[2, 0]); ax.plot([0.4, 1], [0.4, 1], color=MUTED, lw=0.7, ls="--")
     ax.fill_between([0.4, 1], [0.4, 1], [0.4, 0.4], color="#f2f1ee", lw=0, zorder=0)
     for c, (col, mk, name) in COH.items():
         rw = [C[c]["reliability"][d]["R_w"] for d in DMO]; rl = [C[c]["reliability"][d]["R_L"] for d in DMO]
@@ -520,10 +514,10 @@ def fig7():
     ax.set_xlim(0.7, 1.0); ax.set_ylim(0.4, 1.0); ax.set_aspect(0.5)
     ax.set_xlabel("Single-visit (within-week) reliability $R_w$"); ax.set_ylabel("Two-year longitudinal stability $R_L$")
     h = C["PD"]["H7a"]; t = C["PD"]["H7b"]
-    ax.text(0.03, 0.97, f"below identity: 40 of 40 outcome–cohort pairs\nPD: 10/10, exact sign test P = {h['p']:.3f}\n"
-                        f"PD rank agreement τ = {t['tau']:.2f} (ceiling {t['ceiling_median']:.2f})", transform=ax.transAxes, va="top", fontsize=6)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), fontsize=6, handletextpad=0.2, ncol=2, columnspacing=0.8); grid(ax); panel(ax, "a", x=-0.25)
-    ax = fig.add_subplot(gs[0, 1]); dm = sorted(DMO, key=lambda d: C["PD"]["reliability"][d]["R_w"] - C["PD"]["reliability"][d]["R_L"])
+    ax.text(0.03, 0.97, f"40 of 40 pairs below identity\nPD: sign test P = {h['p']:.3f}\nPD \u03c4 = {t['tau']:.2f} (ceiling {t['ceiling_median']:.2f})",
+            transform=ax.transAxes, va="top", fontsize=5.9)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=6, handletextpad=0.2, ncol=2, columnspacing=0.8); grid(ax); panel(ax, "d", x=-0.3, y=1.02)
+    ax = fig.add_subplot(gs[2, 1]); dm = sorted(DMO, key=lambda d: C["PD"]["reliability"][d]["R_w"] - C["PD"]["reliability"][d]["R_L"])
     yy = np.arange(len(dm))
     for yi, d in zip(yy, dm):
         rw, rl = C["PD"]["reliability"][d]["R_w"], C["PD"]["reliability"][d]["R_L"]
@@ -536,8 +530,12 @@ def fig7():
     ax.set_xlabel("Reliability, Parkinson's disease (n = 545)")
     hdl = [Line2D([], [], marker="o", color=COH["PD"][0], ls="", ms=4.5, label="$R_w$ single visit"),
            Line2D([], [], marker="o", color=COH["PD"][0], mfc="white", ls="", ms=4.5, label="$R_L$ over two years")]
-    ax.legend(handles=hdl, loc="lower left", fontsize=6); grid(ax, "x"); panel(ax, "b", x=-0.6)
-    save(fig, "Fig7")
+    ax.legend(handles=hdl, loc="lower left", fontsize=6); grid(ax, "x"); panel(ax, "e", x=-0.62, y=1.02)
+    save(fig, "Fig6")
+
+
+# ================================================================== Fig 7  single-visit reliability vs longitudinal stability (H7)
+
 
 
 # ================================================================== Fig 8  design levers (H8)
@@ -592,10 +590,10 @@ def fig8():
     ax.text(0.02, 0.02, r"$n=2(z_{0.975}+z_{0.80})^2\,[\sigma^2_{u1}+\sigma^2_{\mathrm{res}}/S_{tt}]/(0.3\,|\beta_1|)^2$",
             transform=ax.transAxes, fontsize=6, color=INK)
     grid(ax); panel(ax, "b", x=-0.22)
-    save(fig, "Fig8")
+    save(fig, "Fig7")
 
 
 if __name__ == "__main__":
-    for f in (fig1, fig2, fig3, fig4, fig5, fig6, fig7, fig8):
+    for f in (fig1, fig2, fig3, fig4, fig5, fig6, fig8):
         f()
         print("ok", f.__name__)

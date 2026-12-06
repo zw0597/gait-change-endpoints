@@ -12,7 +12,7 @@ for f in ("sn-jnl.cls", "sn-nature.bst"):
     shutil.copy(TPL / f, OUT / f)
 for f in FIG.glob("Fig*.pdf"):
     f.unlink()
-for i in range(1, 9):
+for i in range(1, 8):
     shutil.copy(P / "09_图/v3" / f"Fig{i}.pdf", FIG / f"Fig{i}.pdf")
 
 src = (P / "10_稿件/manuscript_v3.md").read_text(encoding="utf-8")
@@ -22,7 +22,7 @@ abstract = src.split("<!-- ABSTRACT -->")[1].split("<!-- /ABSTRACT -->")[0].stri
 keywords = re.search(r"<!-- KEYWORDS: (.*?) -->", src).group(1)
 body = src.split("<!-- /ABSTRACT -->")[1].split("<!-- BACKMATTER -->")[0]
 body = re.sub(r"<!-- KEYWORDS:.*?-->", "", body)
-for k in range(1, 9):
+for k in range(1, 8):
     body = body.replace(f"<!-- FIG {k} -->", f"\n\nFIGMARK{k}\n\n")
 for k in (1, 2):
     body = body.replace(f"<!-- ALGORITHM {k} -->", f"\n\nALGMARK{k}\n\n")
@@ -60,14 +60,13 @@ LEG = {
      "\\textbf{a} Change in walkway gait speed between visits for each participant with PD (n = 46), ordered by size; vertical lines, 95\\% intervals implied by pass-to-pass measurement noise within each visit; red dashed line, mean change. "
      "\\textbf{b},\\textbf{c} Change in walkway gait speed against the change in hours since the last levodopa dose (n = 35) and in MDS-UPDRS-III (n = 29), with Spearman correlations and two-sided P values. "
      "\\textbf{d} Participants per arm needed to detect a 30\\% slowing of decline (80\\% power, two-sided $\\alpha$ = 0.05, two visits a median of 1.3 years apart) as a function of the assumed true annual decline, computed from the observed variance of change for the walkway (dark grey), lower-back (blue) and foot (orange dashed) configurations; dotted line, decline in real-world P90 walking speed reported by Mobilise-D. Both axes logarithmic."),
- 6: ("Between-visit state fluctuation dominates real-world variance (Study 2).",
+ 6: ("Between-visit state fluctuation dominates real-world variance, and single-visit reliability overstates longitudinal stability (Study 2).",
      "\\textbf{a} Share of the variance of 2-year change in P90 walking speed (bouts $>$30 s) attributable to heterogeneity of individual progression (violet), between-visit state fluctuation (orange) and within-week sampling (grey), from the fitted variance components (equation (13)); PD n = 545, MS 567, COPD 563, hip fracture 472. "
      "\\textbf{b} Standard deviations of the three components for the primary outcome in each cohort (slope in m s$^{-1}$ per year; state and sampling in m s$^{-1}$), with the pre-registered H6b contrast in PD and its 95\\% participant-level bootstrap CI (1,000 resamples). "
-     "\\textbf{c} State share of residual visit-level variance for ten pre-specified outcomes in four cohorts (blue circles, PD; orange squares, MS; green triangles, COPD; dark grey diamonds, hip fracture). The PD primary outcome is shown with its 95\\% bootstrap CI (vertical line); dashed line, pre-registered H6a threshold."),
- 7: ("Single-visit reliability overstates longitudinal stability (Study 2).",
-     "\\textbf{a} Within-week reliability $R_w$ (equation (11)) against two-year longitudinal stability $R_L$ (equation (12)) for ten outcomes in four cohorts (symbols as in Fig. 6c; PD n = 545, MS 567, COPD 563, hip fracture 472). Dashed line, identity; shaded region, $R_L < R_w$. "
-     "\\textbf{b} $R_w$ (filled circles) and $R_L$ (open circles) for each outcome in PD, ordered by their difference (numbers at right). P90, 90th percentile."),
- 8: ("No single design lever removes the bottleneck (Study 2).",
+     "\\textbf{c} State share of residual visit-level variance for ten pre-specified outcomes in four cohorts (blue circles, PD; orange squares, MS; green triangles, COPD; dark grey diamonds, hip fracture). The PD primary outcome is shown with its 95\\% bootstrap CI (vertical line); dashed line, pre-registered H6a threshold. "
+     "\\textbf{d} Within-week reliability $R_w$ (equation (11)) against two-year longitudinal stability $R_L$ (equation (12)) for the same ten outcomes and four cohorts (symbols as in \\textbf{c}); dashed line, identity; shaded region, $R_L < R_w$. "
+     "\\textbf{e} $R_w$ (filled circles) and $R_L$ (open circles) for each outcome in PD, ordered by their difference (numbers at right). P90, 90th percentile."),
+ 7: ("No single design lever removes the bottleneck (Study 2).",
      "\\textbf{a} Participants per arm needed to detect a 30\\% slowing of 2-year decline (80\\% power, two-sided $\\alpha$ = 0.05) under alternative designs, computed from the fitted variance components (equation (14)) for P90 walking speed in each cohort and for MDS-UPDRS-III in PD. Symbols: circles, two visits (number shown); squares, five visits analysed as a slope; triangles, five visits with doubled monitoring days; diamonds, five visits without state fluctuation; crosses, progression heterogeneity only. x axis logarithmic. "
      "\\textbf{b} Derived (not pre-registered) extension for P90 walking speed in PD: participants per arm as a function of the number of equally spaced visits within two years, as fitted (black), with doubled monitoring days (grey dashed), without state fluctuation (orange dash-dotted) and without state fluctuation and with doubled days (orange dotted); violet line, floor set by progression heterogeneity."),
 }
@@ -136,8 +135,8 @@ ALG = {1: r"""
 """}
 
 btex = md2tex(body)
-for k in range(1, 9):
-    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k == 1 else "\\textwidth") + "\n", btex)
+for k in range(1, 8):
+    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k in (1, 6) else "\\textwidth") + "\n", btex)
 for k in (1, 2):
     btex = re.sub(rf"\n*ALGMARK{k}\n*", lambda m, k=k: "\n" + ALG[k] + "\n", btex)
 btex = re.sub(r"%?\s*<!--.*?-->", "", btex)
@@ -224,6 +223,35 @@ table_char = (r"""
 \end{sidewaystable}
 """)
 
+COMP = [
+    (r"Mic\'o-Amigo et al.\cite{micoamigo2023}", "108 (20 PD, 20 MS, 19 hip fracture, 17 COPD, 12 heart failure, 20 healthy older adults)", "Lower-back device vs multi-sensor reference; 2.5 h real world", "Single session", "No", "Agreement of gait sequences, initial contacts, cadence and stride length", "Cadence relative error $<$8.5\\%; stride length absolute error $<$0.21 m; poorer for slow walking and short bouts"),
+    (r"Kirk et al.\cite{kirk2024}", "97 (six cohorts)", "Lower-back device vs multi-sensor reference; laboratory and 2.5 h real world", "Single session", "No", "Walking-speed agreement", "Real-world ICC 0.57--0.88; MAE 0.09--0.13~m~s$^{-1}$"),
+    (r"Lipsmeier et al.\cite{lipsmeier2018}", "44 PD, 35 controls", "Smartphone active tests and passive monitoring", "6 months (phase 1b trial)", "No", "Test--retest reliability, validity", "Mean test--retest ICC 0.84; all features separated PD from controls"),
+    (r"Burq et al.\cite{burq2022}", "388 early PD", "Smartwatch, unsupervised remote tests", "Median 390 days", "No", "Reliability, medication sensitivity", "Monthly ICC 0.75--0.96; in-clinic assessments often did not reflect status at home"),
+    (r"Adams et al.\cite{adams2024watchpd}", "82 early untreated PD, 50 controls", "Smartwatch, smartphone and research-grade sensors", "12 months", "No", "Change over time", "Gait measures declined; change larger than individual MDS-UPDRS items but not than the total scale"),
+    (r"Hobert et al.\cite{hobert2019}", "40 PD (22 early, 18 mid-stage), 24 controls", "Lower-back sensor, supervised walking", "Every 6 months, up to 5 years", "No", "Longitudinal change", "Step number +2.1\\% per year in early PD; limited value as progression marker in mid-stage PD"),
+    (r"Mirelman et al.\cite{mirelman2024}", "587 PD (33 longitudinal), 68 controls", "Lower-back accelerometer, continuous real world", "Longitudinal subgroup", "No", "Association with MDS-UPDRS; change over time", "Change effect sizes $d$ = 0.19--0.66 vs 0.04--0.12 for MDS-UPDRS parts"),
+    (r"Liu et al.\cite{liu2022}", "50 with and without PD", "Passive radio-wave sensor at home", "Up to 1 year", "No", "Severity, progression, medication response", "Home gait speed tracked progression more sensitively than MDS-UPDRS"),
+    (r"Guo et al.\cite{guo2026}", "524 PD", "Lower-back device, 7 days at up to five visits", "24 months", "No", "Responsiveness, sample size", "P90 speed declined 0.0164~m~s$^{-1}$ per year; no sample-size advantage over MDS-UPDRS-III"),
+    (r"\textbf{This work, Study 1}", "100 PD (45 with two visits)", "13 IMUs and insoles (3 configurations) vs pressure walkway", "Two visits, median 16 months", "\\textbf{Yes}", "Persistent vs session-specific error ($\\rho_e$), SSIF, change of the reference", "$\\rho_e$ heterogeneous and not predictable from one visit; lower-back SSIF 1.57 for stride length; 94\\% of reference change was between-visit difference"),
+    (r"\textbf{This work, Study 2}", "2,147 (545 PD, 567 MS, 563 COPD, 472 hip fracture)", "Lower-back device, 7 days at up to five visits", "Up to 2 years", "No (sampling noise from bootstrap of days)", "Progression vs state vs sampling; $R_w$ vs $R_L$; design levers", "State share 0.60 in PD; $R_w > R_L$ in 40 of 40 pairs; five visits $-$13.5\\%, doubled days $-$12.6\\% in n"),
+]
+table_comp = (r"""
+\clearpage\unsetvruler
+\begin{sidewaystable}[p]
+\caption{\textbf{The present studies compared with previous validation and longitudinal studies of digital gait measures.} Entries for previous studies summarise their published abstracts. Reference at $\ge$2 visits indicates whether a reference measurement system was applied at more than one visit, which is required to separate persistent from session-specific wearable error. ICC, intraclass correlation coefficient; MAE, mean absolute error; PD, Parkinson's disease; MS, multiple sclerosis; COPD, chronic obstructive pulmonary disease; IMU, inertial measurement unit; MDS-UPDRS, Movement Disorder Society-sponsored revision of the Unified Parkinson's Disease Rating Scale; P90 speed, 90th percentile of walking speed in bouts longer than 30 s; SSIF, sample-size inflation factor; $\rho_e$, across-visit error persistence; $R_w$, within-week reliability; $R_L$, two-year longitudinal stability.}\label{tab3}
+\scriptsize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.15cm}}
+\toprule
+\textbf{Study} & \textbf{Participants} & \textbf{Device and setting} & \textbf{Follow-up} & \textbf{Reference at $\ge$2 visits} & \textbf{Quantities estimated} & \textbf{Main finding relevant to change endpoints} \\
+\midrule
+""" + "\n".join(" & ".join(r) + r" \\" for r in COMP) + r"""
+\botrule
+\end{tabular}
+\end{sidewaystable}
+""")
+
 back = r"""
 \backmatter
 
@@ -295,7 +323,7 @@ head = f"""\\begin{{document}}
 
 \\maketitle
 """
-main = preamble + head + btex + back + "\n" + table_char + "\n\\clearpage\n" + table1 + "\n\\end{document}\n"
+main = preamble + head + btex + back + "\n" + table_char + "\n\\clearpage\n" + table1 + "\n" + table_comp + "\n\\end{document}\n"
 (OUT / "main.tex").write_text(main, encoding="utf-8")
 
 
