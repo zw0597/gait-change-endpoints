@@ -136,7 +136,7 @@ ALG = {1: r"""
 
 btex = md2tex(body)
 for k in range(1, 8):
-    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k in (1, 6) else "\\textwidth") + "\n", btex)
+    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k == 1 else ("0.80\\textwidth" if k == 6 else "\\textwidth")) + "\n", btex)
 for k in (1, 2):
     btex = re.sub(rf"\n*ALGMARK{k}\n*", lambda m, k=k: "\n" + ALG[k] + "\n", btex)
 btex = re.sub(r"%?\s*<!--.*?-->", "", btex)
