@@ -3,6 +3,7 @@ Sources: 10_稿件/manuscript_v3.md, 11_LaTeX/refs.bib (Crossref/DataCite-verifi
 Usage: build_latex.py <project_dir>"""
 import sys, re, json, shutil, subprocess
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import pypandoc
 
@@ -12,7 +13,7 @@ for f in ("sn-jnl.cls", "sn-nature.bst"):
     shutil.copy(TPL / f, OUT / f)
 for f in FIG.glob("Fig*.pdf"):
     f.unlink()
-for i in range(1, 8):
+for i in range(1, 9):
     shutil.copy(P / "09_图/v3" / f"Fig{i}.pdf", FIG / f"Fig{i}.pdf")
 
 src = (P / "10_稿件/manuscript_v3.md").read_text(encoding="utf-8")
@@ -22,7 +23,7 @@ abstract = src.split("<!-- ABSTRACT -->")[1].split("<!-- /ABSTRACT -->")[0].stri
 keywords = re.search(r"<!-- KEYWORDS: (.*?) -->", src).group(1)
 body = src.split("<!-- /ABSTRACT -->")[1].split("<!-- BACKMATTER -->")[0]
 body = re.sub(r"<!-- KEYWORDS:.*?-->", "", body)
-for k in range(1, 8):
+for k in range(1, 9):
     body = body.replace(f"<!-- FIG {k} -->", f"\n\nFIGMARK{k}\n\n")
 for k in (1, 2):
     body = body.replace(f"<!-- ALGORITHM {k} -->", f"\n\nALGMARK{k}\n\n")
@@ -40,7 +41,7 @@ SIM = "simulated"
 LEG = {
  1: ("A framework linking single-visit validation to change endpoints.",
      "\\textbf{a} Error model, illustrated with seven simulated participants. Grey lines, reference value R at two visits; dashed lines, wearable value W when the error is mostly participant-specific and persistent (b, violet; left) or mostly session-specific (e, red; right). corr(d$_1$, d$_2$) is the sample correlation of wearable--reference errors across visits. The equations define the error decomposition, the error persistence $\\rho_e$ and the variance of the change in error (equations (1)--(3)). "
-     "\\textbf{b} Standardised change error (SCE) against single-visit disagreement (1 $-$ ICC(A,1)) for the 17 sensor--metric units of Study 1 (symbols: blue circles, lower back; orange squares, feet; green triangles, insoles; ICC from n = 95--98, SCE from n = 39--43 participants). Grey lines show the SCE predicted by the stationary error model (equation (6)) for $\\rho_e$ = 0 (solid), 0.5 (dashed), 0.8 (dash-dotted) and 0.95 (dotted); units with the same ICC can differ several-fold in change error. Black rings mark units in which participants with a gross session failure contributed more than 50\\% of the change-error variance (exploratory; Fig. 4c). Both axes are logarithmic. "
+     "\\textbf{b} Standardised change error (SCE) against single-visit disagreement (1 $-$ ICC(A,1)) for the 17 sensor--metric units of Study 1 (symbols: blue circles, lower back; orange squares, feet; green triangles, insoles; ICC from n = 95--98, SCE from n = 39--43 participants). Grey lines show the SCE predicted by the stationary error model (equation (6)) for $\\rho_e$ = 0 (solid), 0.5 (dashed), 0.8 (dash-dotted) and 0.95 (dotted); units with the same ICC can differ several-fold in change error. Black rings mark units in which participants with a gross session failure contributed more than 50\\% of the change-error variance (exploratory analysis of gross failures). Both axes are logarithmic. "
      "\\textbf{c} Real-world variance structure, illustrated with one participant simulated from the fitted Parkinson's disease (PD) variance components of Study 2. Dashed grey line, population mean trajectory; violet line, the participant's trajectory; orange diamonds, weekly means at five visits, whose vertical deviations from the trajectory are between-visit state fluctuation; grey dots, daily values, whose spread produces within-week sampling variance (equations (9)--(12)). "
      "\\textbf{d} Which variance components single-visit and repeated-visit studies can estimate, and which design levers reduce them. Filled circles, fully; open circles, partly or only jointly with another component; grey dots, not at all. The bottom row gives the share of each real-world component in the variance of 2-year change in P90 walking speed in PD (equation (13))."),
  2: ("Study design and analysis framework.",
@@ -60,13 +61,14 @@ LEG = {
      "\\textbf{a} Change in walkway gait speed between visits for each participant with PD (n = 46), ordered by size; vertical lines, 95\\% intervals implied by pass-to-pass measurement noise within each visit; red dashed line, mean change. "
      "\\textbf{b},\\textbf{c} Change in walkway gait speed against the change in hours since the last levodopa dose (n = 35) and in MDS-UPDRS-III (n = 29), with Spearman correlations and two-sided P values. "
      "\\textbf{d} Participants per arm needed to detect a 30\\% slowing of decline (80\\% power, two-sided $\\alpha$ = 0.05, two visits a median of 1.3 years apart) as a function of the assumed true annual decline, computed from the observed variance of change for the walkway (dark grey), lower-back (blue) and foot (orange dashed) configurations; dotted line, decline in real-world P90 walking speed reported by Mobilise-D. Both axes logarithmic."),
- 6: ("Between-visit state fluctuation dominates real-world variance, and single-visit reliability overstates longitudinal stability (Study 2).",
+ 6: ("Between-visit state fluctuation dominates real-world variance (Study 2).",
      "\\textbf{a} Share of the variance of 2-year change in P90 walking speed (bouts $>$30 s) attributable to heterogeneity of individual progression (violet), between-visit state fluctuation (orange) and within-week sampling (grey), from the fitted variance components (equation (13)); PD n = 545, MS 567, COPD 563, hip fracture 472. "
      "\\textbf{b} Standard deviations of the three components for the primary outcome in each cohort (slope in m s$^{-1}$ per year; state and sampling in m s$^{-1}$), with the pre-registered H6b contrast in PD and its 95\\% participant-level bootstrap CI (1,000 resamples). "
-     "\\textbf{c} State share of residual visit-level variance for ten pre-specified outcomes in four cohorts (blue circles, PD; orange squares, MS; green triangles, COPD; dark grey diamonds, hip fracture). The PD primary outcome is shown with its 95\\% bootstrap CI (vertical line); dashed line, pre-registered H6a threshold. "
-     "\\textbf{d} Within-week reliability $R_w$ (equation (11)) against two-year longitudinal stability $R_L$ (equation (12)) for the same ten outcomes and four cohorts (symbols as in \\textbf{c}); dashed line, identity; shaded region, $R_L < R_w$. "
-     "\\textbf{e} $R_w$ (filled circles) and $R_L$ (open circles) for each outcome in PD, ordered by their difference (numbers at right). P90, 90th percentile."),
- 7: ("No single design lever removes the bottleneck (Study 2).",
+     "\\textbf{c} State share of residual visit-level variance for ten pre-specified outcomes in four cohorts (blue circles, PD; orange squares, MS; green triangles, COPD; dark grey diamonds, hip fracture). The PD primary outcome is shown with its 95\\% bootstrap CI (vertical line); dashed line, pre-registered H6a threshold. P90, 90th percentile."),
+ 7: ("Single-visit reliability overstates longitudinal stability (Study 2).",
+     "\\textbf{a} Within-week reliability $R_w$ (equation (11)) against two-year longitudinal stability $R_L$ (equation (12)) for ten outcomes in four cohorts (symbols as in Fig. 6c; PD n = 545, MS 567, COPD 563, hip fracture 472); dashed line, identity; shaded region, $R_L < R_w$. "
+     "\\textbf{b} $R_w$ (filled circles) and $R_L$ (open circles) for each outcome in PD, ordered by their difference (numbers at right). P90, 90th percentile."),
+ 8: ("No single design lever removes the bottleneck (Study 2).",
      "\\textbf{a} Participants per arm needed to detect a 30\\% slowing of 2-year decline (80\\% power, two-sided $\\alpha$ = 0.05) under alternative designs, computed from the fitted variance components (equation (14)) for P90 walking speed in each cohort and for MDS-UPDRS-III in PD. Symbols: circles, two visits (number shown); squares, five visits analysed as a slope; triangles, five visits with doubled monitoring days; diamonds, five visits without state fluctuation; crosses, progression heterogeneity only. x axis logarithmic. "
      "\\textbf{b} Derived (not pre-registered) extension for P90 walking speed in PD: participants per arm as a function of the number of equally spaced visits within two years, as fitted (black), with doubled monitoring days (grey dashed), without state fluctuation (orange dash-dotted) and without state fluctuation and with doubled days (orange dotted); violet line, floor set by progression heterogeneity."),
 }
@@ -135,8 +137,8 @@ ALG = {1: r"""
 """}
 
 btex = md2tex(body)
-for k in range(1, 8):
-    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k == 1 else ("0.80\\textwidth" if k == 6 else "\\textwidth")) + "\n", btex)
+for k in range(1, 9):
+    btex = re.sub(rf"\n*FIGMARK{k}\n*", lambda m, k=k: "\n" + fig(k, "0.86\\textwidth" if k == 1 else "\\textwidth") + "\n", btex)
 for k in (1, 2):
     btex = re.sub(rf"\n*ALGMARK{k}\n*", lambda m, k=k: "\n" + ALG[k] + "\n", btex)
 btex = re.sub(r"%?\s*<!--.*?-->", "", btex)
@@ -157,7 +159,7 @@ trows = "\n".join(" & ".join(cell(c) for c in r.strip("|").split("|")) + " \\\\"
 table1 = (r"""
 \clearpage\unsetvruler
 \begin{sidewaystable}[p]
-\caption{\textbf{Pre-registered hypotheses and decisions.} Study 1, WearGait-PD (osf.io/2vqfd; n = 95--98 cross-sectional, 39--43 with change); Study 2, Mobilise-D Clinical Validation Study (osf.io/jzhfr; PD n = 545). Estimates with 95\% percentile bootstrap CIs (Study 1, 5,000 participant-level resamples; Study 2, 1,000). Robustness: range or count across pre-registered scenarios (12 in Study 1, 6 including the primary analysis in Study 2). SSIF, sample-size inflation factor; LB, lower back; D1, P90 walking speed in bouts $>$30 s.}\label{tab2}
+\caption{\textbf{Pre-registered hypotheses and decisions.} Study 1, WearGait-PD (osf.io/2vqfd; n = 95--98 cross-sectional, 39--43 with change); Study 2, Mobilise-D Clinical Validation Study (osf.io/jzhfr; PD n = 545). Estimates with 95\% percentile bootstrap CIs (Study 1, 5,000 participant-level resamples; Study 2, 1,000). Robustness: range or count across pre-registered scenarios (12 in Study 1, 6 including the primary analysis in Study 2). SSIF, sample-size inflation factor; LB, lower back; D1, P90 walking speed in bouts $>$30 s.}\label{tab4}
 \scriptsize
 \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{3.25cm}}
@@ -239,7 +241,7 @@ COMP = [
 table_comp = (r"""
 \clearpage\unsetvruler
 \begin{sidewaystable}[p]
-\caption{\textbf{The present studies compared with previous validation and longitudinal studies of digital gait measures.} Entries for previous studies summarise their published abstracts. Reference at $\ge$2 visits indicates whether a reference measurement system was applied at more than one visit, which is required to separate persistent from session-specific wearable error. ICC, intraclass correlation coefficient; MAE, mean absolute error; PD, Parkinson's disease; MS, multiple sclerosis; COPD, chronic obstructive pulmonary disease; IMU, inertial measurement unit; MDS-UPDRS, Movement Disorder Society-sponsored revision of the Unified Parkinson's Disease Rating Scale; P90 speed, 90th percentile of walking speed in bouts longer than 30 s; SSIF, sample-size inflation factor; $\rho_e$, across-visit error persistence; $R_w$, within-week reliability; $R_L$, two-year longitudinal stability.}\label{tab3}
+\caption{\textbf{The present studies compared with previous validation and longitudinal studies of digital gait measures.} Entries for previous studies summarise their published abstracts. Reference at $\ge$2 visits indicates whether a reference measurement system was applied at more than one visit, which is required to separate persistent from session-specific wearable error. ICC, intraclass correlation coefficient; MAE, mean absolute error; PD, Parkinson's disease; MS, multiple sclerosis; COPD, chronic obstructive pulmonary disease; IMU, inertial measurement unit; MDS-UPDRS, Movement Disorder Society-sponsored revision of the Unified Parkinson's Disease Rating Scale; P90 speed, 90th percentile of walking speed in bouts longer than 30 s; SSIF, sample-size inflation factor; $\rho_e$, across-visit error persistence; $R_w$, within-week reliability; $R_L$, two-year longitudinal stability.}\label{tab5}
 \scriptsize
 \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.15cm}}
@@ -247,6 +249,70 @@ table_comp = (r"""
 \textbf{Study} & \textbf{Participants} & \textbf{Device and setting} & \textbf{Follow-up} & \textbf{Reference at $\ge$2 visits} & \textbf{Quantities estimated} & \textbf{Main finding relevant to change endpoints} \\
 \midrule
 """ + "\n".join(" & ".join(r) + r" \\" for r in COMP) + r"""
+\botrule
+\end{tabular}
+\end{sidewaystable}
+""")
+
+UE2 = pd.read_csv(P / "09_图/unit_estimates_with_CI.csv", header=[0, 1], index_col=[0, 1])
+CFGN = {"LB": "Lower back", "FT": "Feet", "IN": "Insoles"}
+MN = {"stride_length": "Stride length", "gait_speed": "Gait speed", "cadence": "Cadence", "stride_time_cv": "Stride-time CV",
+      "stance_time": "Stance time", "swing_time": "Swing time", "double_support_pct": "Double support", "stride_length_cv": "Stride-length CV"}
+
+
+def _ci(r, k, d):
+    f = lambda x: f"{float(x):.{d}f}".replace("-", "$-$")
+    return f"{f(r[('est', k)])} [{f(r[('lo', k)])}, {f(r[('hi', k)])}]"
+
+
+rows_u, prev = [], None
+for (cfg, m), r in UE2.iterrows():
+    rows_u.append(f"{CFGN[cfg] if cfg != prev else ''} & {MN[m]} & {_ci(r, 'icc', 3)} & {_ci(r, 'sce', 2)} & {_ci(r, 'rho_e', 2)} & {_ci(r, 'rho_within', 2)} & {_ci(r, 'ssif', 2)} \\\\")
+    prev = cfg
+table_unit = (r"""
+\clearpage\unsetvruler
+\begin{sidewaystable}[p]
+\caption{\textbf{Single-visit agreement, change error, error persistence and sample-size inflation for the 17 sensor--metric units (Study 1).} Point estimates with 95\% percentile bootstrap CIs (1,000 participant-level resamples, version-1 and version-2 data resampled jointly). ICC, ICC(A,1) of wearable versus walkway at visit 1 (n = 95--98); SCE, standardised change error (equation (5)); $\rho_e$, across-visit error persistence (equation (2)); $\rho_{\mathrm{within}}$, within-visit error persistence between self-paced and hurried-pace walking (equation (8)); SSIF, sample-size inflation factor (equation (7)); n = 39--43 participants with two visits. CV, coefficient of variation. Lower back, mobgap; feet, gaitmap.}\label{tab2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{Metric} & \textbf{ICC} & \textbf{SCE} & \textbf{$\rho_e$} & \textbf{$\rho_{\mathrm{within}}$} & \textbf{SSIF} \\
+\midrule
+""" + "\n".join(rows_u) + r"""
+\botrule
+\end{tabular}
+\end{sidewaystable}
+""")
+
+C2 = json.load(open(P / "08_结果/外部复现_MobiliseD_CVS/cvs_results_primary.json"))
+DMN = {"D1": "P90 walking speed", "D2": "Median walking speed", "D3": "Median stride length", "D4": "Median cadence",
+       "D5": "Median stride duration", "D6": "Walking bouts per day", "D7": "Walking time per day", "D8": "P90 bout duration",
+       "D9": "P90 cadence", "D10": "P90 stride length"}
+
+
+def _sg(x, k=3):
+    return np.format_float_positional(float(x), precision=k, unique=False, fractional=False, trim="k").rstrip(".").replace("-", "$-$")
+
+
+rows_s2 = []
+for dkey, lab in DMN.items():
+    c = C2["PD"]["components"][dkey]; rl = C2["PD"]["reliability"][dkey]
+    rows_s2.append(" & ".join([lab, _sg(c["b1"]), _sg(c["v_u1"] ** 0.5), _sg(c["s2_state"] ** 0.5), _sg(c["s2_samp"] ** 0.5),
+                               f"{c['state_share']:.2f}", f"{rl['R_w']:.2f}", f"{rl['R_L']:.2f}", f"{c['n_two_visit']:,.0f}",
+                               f"{100 * c['reduction_slope_vs_two']:.1f}", f"{100 * c['reduction_halfsamp']:.1f}"]) + r" \\")
+
+table_s2 = (r"""
+\clearpage\unsetvruler
+\begin{sidewaystable}[p]
+\caption{\textbf{Variance components, reliability and trial size for the ten pre-specified real-world outcomes in Parkinson's disease (Study 2; n = 545, 2,052 monitoring weeks).} $\beta_1$, mean annual change; SD slope, between-person standard deviation of annual change ($\sigma_{u1}$, per year); SD state, standard deviation of between-visit state fluctuation ($\sigma_{\mathrm{state}}$); SD samp, standard deviation of within-week sampling ($\sigma_{\mathrm{samp}}$), all in outcome units; state share, $\sigma^2_{\mathrm{state}}/\sigma^2_{\mathrm{res}}$; $R_w$, within-week reliability; $R_L$, two-year longitudinal stability; $n_{\mathrm{two}}$, participants per arm for a 30\% slowing with two visits two years apart (80\% power, two-sided $\alpha$ = 0.05); five visits and doubled days, \% reduction of the required sample size with five visits analysed as a slope and, in addition, with doubled monitoring days (equation (14)). Units: walking speed m s$^{-1}$; stride length m; cadence steps min$^{-1}$; stride and bout duration s; walking time s per day; walking bouts per day, count. P90 outcomes use walking bouts longer than 30 s and median outcomes bouts longer than 10 s. P90, 90th percentile. Secondary cohorts are reported in Supplementary Table 2.}\label{tab3}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrrcccrrr@{}}
+\toprule
+\textbf{Outcome} & \textbf{$\beta_1$} & \textbf{\makecell{SD\\slope}} & \textbf{\makecell{SD\\state}} & \textbf{\makecell{SD\\samp}} & \textbf{\makecell{State\\share}} & \textbf{$R_w$} & \textbf{$R_L$} & \textbf{$n_{\mathrm{two}}$} & \textbf{\makecell{Five\\visits, \%}} & \textbf{\makecell{Doubled\\days, \%}} \\
+\midrule
+""" + "\n".join(rows_s2) + r"""
 \botrule
 \end{tabular}
 \end{sidewaystable}
@@ -323,7 +389,7 @@ head = f"""\\begin{{document}}
 
 \\maketitle
 """
-main = preamble + head + btex + back + "\n" + table_char + "\n\\clearpage\n" + table1 + "\n" + table_comp + "\n\\end{document}\n"
+main = preamble + head + btex + back + "\n" + table_char + "\n" + table_unit + "\n" + table_s2 + "\n\\clearpage\n" + table1 + "\n" + table_comp + "\n\\end{document}\n"
 (OUT / "main.tex").write_text(main, encoding="utf-8")
 
 
@@ -356,7 +422,7 @@ DM = {"D1": "P90 walking speed, WB$>$30 s (m s$^{-1}$)", "D2": "Median walking s
       "D4": "Median cadence, WB$>$10 s", "D5": "Median stride duration, WB$>$10 s", "D6": "Walking bouts per valid day",
       "D7": "Walking duration per valid day", "D8": "P90 walking-bout duration", "D9": "P90 cadence, WB$>$30 s", "D10": "P90 stride length, WB$>$30 s"}
 st3 = []
-for co in ("PD", "MS", "COPD", "PFF"):
+for co in ("MS", "COPD", "PFF"):
     for d, lab in DM.items():
         c = C[co]["components"][d]; rl = C[co]["reliability"][d]
         st3.append(" & ".join([co if d == "D1" else "", lab, sig(c['b1']), sig(c['v_u1']**0.5), sig(c['s2_state']**0.5),
@@ -419,32 +485,22 @@ supp = r"""\documentclass[10pt]{article}
 
 \section*{Supplementary Note 2. Exploratory analyses}
 \addcontentsline{toc}{section}{Supplementary Note 2. Exploratory analyses}
-\textbf{Body map.} A location-agnostic cadence estimate was computed for each of the 13 IMUs (autocorrelation of the band-passed acceleration norm within annotated walking bouts; step period for trunk and head sensors, stride period for limb sensors) and compared with walkway cadence (Supplementary Table 5). Trunk and limb sensors therefore estimate different periodicities, which confounds direct comparison between them. \\
-\textbf{Diagnostic ranking.} Age-adjusted discrimination between people with PD and controls (area under the receiver operating characteristic curve of age-residualised wearable values) was computed for each unit (Supplementary Table 6). Its ranking was only weakly related to change validity (Kendall $\tau$ = """ + f"{E5['tau_auc_vs_changevalidity']:.2f}" + r""", 95\% CI """ + f"{E5['tau_auc_vs_changevalidity_boot_ci'][0]:.2f} to {E5['tau_auc_vs_changevalidity_boot_ci'][1]:.2f}" + r""") and to ICC ($\tau$ = """ + f"{E5['tau_auc_vs_icc']:.2f}" + r""").
+\textbf{Body map.} A location-agnostic cadence estimate was computed for each of the 13 IMUs (autocorrelation of the band-passed acceleration norm within annotated walking bouts; step period for trunk and head sensors, stride period for limb sensors) and compared with walkway cadence (Supplementary Table 4). Trunk and limb sensors therefore estimate different periodicities, which confounds direct comparison between them. \\
+\textbf{Diagnostic ranking.} Age-adjusted discrimination between people with PD and controls (area under the receiver operating characteristic curve of age-residualised wearable values) was computed for each unit (Supplementary Table 5). Its ranking was only weakly related to change validity (Kendall $\tau$ = """ + f"{E5['tau_auc_vs_changevalidity']:.2f}" + r""", 95\% CI """ + f"{E5['tau_auc_vs_changevalidity_boot_ci'][0]:.2f} to {E5['tau_auc_vs_changevalidity_boot_ci'][1]:.2f}" + r""") and to ICC ($\tau$ = """ + f"{E5['tau_auc_vs_icc']:.2f}" + r""").
 
 
 \section*{Supplementary Note 3. Additional analyses addressing the size of the laboratory study}
-\textbf{Task replication.} The features of the framework that do not depend on the choice of task were re-estimated in the hurried-pace task, using the same participants, visits and matched strides: the between-unit standard deviation of Fisher-$z$ $\rho_e$ (REML) and the sign test of $\rho_e<\rho_{\mathrm{within}}$, the lower-back inflation factors with the Pitman--Morgan test, and the H1 rank test (Supplementary Table 9). In both tasks the ranking test gave $\tau$ = 0.66 (self-paced) and 0.56 (hurried pace), both inconclusive, and both confidence intervals excluded 0.50. Unit-level $\rho_e$ values agreed moderately between tasks (Spearman $r_s$ = 0.36), so individual units keep some task-specific error structure even though the distributional features replicate.\\
+\textbf{Task replication.} The features of the framework that do not depend on the choice of task were re-estimated in the hurried-pace task, using the same participants, visits and matched strides: the between-unit standard deviation of Fisher-$z$ $\rho_e$ (REML) and the sign test of $\rho_e<\rho_{\mathrm{within}}$, the lower-back inflation factors with the Pitman--Morgan test, and the H1 rank test (Supplementary Table 8). In both tasks the ranking test gave $\tau$ = 0.66 (self-paced) and 0.56 (hurried pace), both inconclusive, and both confidence intervals excluded 0.50. Unit-level $\rho_e$ values agreed moderately between tasks (Spearman $r_s$ = 0.36), so individual units keep some task-specific error structure even though the distributional features replicate.\\
 \addcontentsline{toc}{section}{Supplementary Note 3. Additional analyses (laboratory sample size)}
 These analyses were specified after the confirmatory results were known; they do not alter any pre-registered decision.\\
 \textbf{H1.} Using 1,000 participant-level bootstrap resamples, the probability that Kendall $\tau$ between ICC and SCE ranks was 0.50 or lower (the pre-specified size of rank discordance) was """ + f"{HX['boot_prob_tau_le_050']:.2f}" + r""", and the observed $\tau$ = """ + f"{HX['tau']:.2f}" + r""" lay at the """ + f"{100 * HX['ceiling_percentile_of_observed']:.0f}" + r"""th percentile of the noise-ceiling distribution (identical true rankings).\\
 \textbf{Site replication.} The across-visit error persistence $\rho_e$ of the 17 units, estimated separately at the two recording sites, was correlated across units (Spearman $r_s$ = """ + f"{RK['site_replication_rho_e_rs']:.2f}" + r""").\\
-\textbf{Influence of single participants.} The lower-back inflation factors for H3a were recomputed 43 times, each time omitting one participant (Supplementary Table 7).\\
-\textbf{Operating characteristics at n = 43.} Paired changes were simulated with a reference change $\Delta R \sim \mathcal{N}(0, 1)$ and an independent change of the wearable error $\Delta d \sim \mathcal{N}(0, \mathrm{SSIF} - 1)$, and pairs of errors $(d_1, d_2)$ were simulated from a bivariate normal distribution with correlation $\rho_e$. For each scenario, 1,000 studies of 43 participants were simulated; each was analysed with the estimators of the main analysis, a one-sided Pitman--Morgan test and a 95\% percentile bootstrap CI (500 resamples). Supplementary Table 8 reports the median estimate, the coverage of the bootstrap CI and the power at $\alpha$ = 0.05 and at the Holm-adjusted $\alpha$ = 0.025 of the smaller of two P values.
+\textbf{Influence of single participants.} The lower-back inflation factors for H3a were recomputed 43 times, each time omitting one participant (Supplementary Table 6).\\
+\textbf{Operating characteristics at n = 43.} Paired changes were simulated with a reference change $\Delta R \sim \mathcal{N}(0, 1)$ and an independent change of the wearable error $\Delta d \sim \mathcal{N}(0, \mathrm{SSIF} - 1)$, and pairs of errors $(d_1, d_2)$ were simulated from a bivariate normal distribution with correlation $\rho_e$. For each scenario, 1,000 studies of 43 participants were simulated; each was analysed with the estimators of the main analysis, a one-sided Pitman--Morgan test and a 95\% percentile bootstrap CI (500 resamples). Supplementary Table 7 reports the median estimate, the coverage of the bootstrap CI and the power at $\alpha$ = 0.05 and at the Holm-adjusted $\alpha$ = 0.025 of the smaller of two P values.
 
 \clearpage
 \begin{landscape}
 \footnotesize
-\begin{longtable}{llccccc}
-\caption{\textbf{Study 1 unit-level estimates.} Point estimate [95\% percentile bootstrap CI, 1,000 participant-level resamples]. ICC, ICC(A,1) of wearable vs walkway in version-1 participants (n = 95--98); SCE, standardised change error; $\rho_e$, across-visit error persistence; $\rho_{within}$, within-session error persistence; SSIF, sample-size inflation factor (n = 39--43 with change).}\\
-\toprule
-Configuration & Metric & ICC & SCE & $\rho_e$ & $\rho_{within}$ & SSIF \\
-\midrule
-\endhead
-""" + "\n".join(st1) + r"""
-\bottomrule
-\end{longtable}
-
 \begin{longtable}{lccllcccccc}
 \caption{\textbf{Study 1 pre-registered robustness scenarios.} $\tau$ and decision for H1; between-unit SD of Fisher-$z$ $\rho_e$ (H2a); Spearman $r_s$ (H2b); units with $\rho_e<\rho_{within}$ (H2c); lower-back SSIF and Holm-adjusted one-sided Pitman--Morgan $P$ for stride length (SL) and gait speed (GS) (H3a); session share for lower-back stride length (H4; not computed for the all-strides scenario). Each scenario used 1,000 bootstrap resamples.}\\
 \toprule
@@ -456,7 +512,7 @@ Scenario & n & $\tau$ & H1 & H2a & H2b & H2c & SSIF SL & $P$ SL & SSIF GS & $P$ 
 \end{longtable}
 
 \begin{longtable}{llrrrrrrrrr}
-\caption{\textbf{Study 2 variance components by cohort and outcome.} $\beta_1$, fixed annual change; SD slope, $\sqrt{\mathrm{Var}(u_1)}$; SD state, $\sqrt{\sigma^2_{state}}$; SD samp, $\sqrt{\sigma^2_{samp}}$ (all in outcome units); state share, $\sigma^2_{state}/\sigma^2_{res}$; $R_w$, within-week reliability; $R_L$, longitudinal stability; Red. 5v, reduction in required n from a five-visit slope vs two visits; Red. 2$\times$d, further reduction from doubling monitoring days. WB, walking bout. PD n = 545, MS 567, COPD 563, hip fracture (PFF) 472.}\\
+\caption{\textbf{Study 2 variance components and reliability in the secondary cohorts.} Parkinson's disease is shown in Table 3 of the main text. $\beta_1$, fixed annual change; SD slope, $\sqrt{\mathrm{Var}(u_1)}$; SD state, $\sqrt{\sigma^2_{state}}$; SD samp, $\sqrt{\sigma^2_{samp}}$ (all in outcome units); state share, $\sigma^2_{state}/\sigma^2_{res}$; $R_w$, within-week reliability; $R_L$, longitudinal stability; Red. 5v, reduction in required n from a five-visit slope vs two visits; Red. 2$\times$d, further reduction from doubling monitoring days. WB, walking bout. MS n = 567, COPD 563, hip fracture (PFF) 472.}\\
 \toprule
 Cohort & Outcome & $\beta_1$ & SD slope & SD state & SD samp & State share & $R_w$ & $R_L$ & Red. 5v & Red. 2$\times$d \\
 \midrule
@@ -514,6 +570,18 @@ Unit & n & SSIF & SSIF range (leave one out) & P range \\
 Quantity & True value & Median estimate & SD & CI coverage & Power ($\alpha$ = 0.05) & Power ($\alpha$ = 0.025) \\
 \midrule
 """ + "\n".join(st8) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]\centering\footnotesize
+\caption{\textbf{Within-participant replication of the framework in a second task (Study 1, additional analysis).} The same participants, visits and matched strides analysed in the self-paced (pre-specified) and hurried-pace tasks. $\tau$, Kendall rank agreement between ICC and SCE; SD$_z$, between-unit standard deviation of Fisher-$z$ $\rho_e$ (REML, 95\% bootstrap CI); $\rho_e<\rho_w$, units with across-visit persistence below within-visit persistence (one-sided sign test); SSIF and Holm-adjusted Pitman--Morgan P for lower-back stride length (SL) and gait speed (GS).}
+\begin{tabular}{lccccc}
+\toprule
+Task & $\tau$ (H1) & SD$_z$ (95\% CI) & $\rho_e<\rho_w$ & SSIF SL ($P$) & SSIF GS ($P$) \\
+\midrule
+Self-paced & 0.66 (inconclusive) & 0.22 (0.15--0.39) & 13/17 ($P$ = 0.025) & 1.57 (0.046) & 1.33 (0.052) \\
+Hurried pace & 0.56 (inconclusive) & 0.22 (0.15--0.39) & 16/17 ($P$ = 0.000) & 1.15 (0.575) & 0.89 (0.716) \\
 \bottomrule
 \end{tabular}
 \end{table}
